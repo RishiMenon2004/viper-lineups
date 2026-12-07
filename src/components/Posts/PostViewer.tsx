@@ -10,7 +10,7 @@ import { Tag } from "../Tags"
 import { TagObject } from "../Tags/tagObject"
 import ImageViewer from "../ImageViewer"
 
-import { MobileContext, PostContext } from "../../App"
+import { AdminContext, MobileContext, PostContext } from "../../App"
 export function PostViewer({
 	togglePostWithId,
 	isActive,
@@ -22,6 +22,7 @@ export function PostViewer({
 	const post = useContext(PostContext)
 
 	const {isMobile, windowWidth} = useContext(MobileContext)
+	const {isAdmin, adminKey} = useContext(AdminContext)
 
 	const [postContainerTransform, setPostContainerTransform] = useState<number>(100)
 	const [PostContainerTransition, setPostContainerTransition] = useState<string>("0.25s ease-in-out")
@@ -165,7 +166,7 @@ export function PostViewer({
 	function DeleteButton() {
 
 		async function handleDeletePost(post: Doc<"posts">) {
-			await deletePost({document: post})
+			await deletePost({document: post, adminKey})
 			togglePostWithId()
 		}
 
@@ -244,7 +245,7 @@ export function PostViewer({
 					})}
 				</div>
 				
-				{!isMobile && <div className="buttons-wrapper">
+				{!isMobile && isAdmin && <div className="buttons-wrapper">
 					<DeleteButton />
 				</div>}
 			</div>

@@ -26,7 +26,7 @@ import {
 import { TagObject, SideTags, AbilityTags, Tag } from "./Tags"
 import {  } from "./Tags/tagObject"
 
-import { MobileContext } from "../App"
+import { AdminContext, MobileContext } from "../App"
 import { Id } from "../../convex/_generated/dataModel"
 
 function Search({onChangeHandler}:{onChangeHandler: Dispatch<SetStateAction<string>>}) {
@@ -34,6 +34,7 @@ function Search({onChangeHandler}:{onChangeHandler: Dispatch<SetStateAction<stri
 	/* Used to swap out mobile and desktop elements */
 
     const {isMobile} = useContext(MobileContext)
+    const {isAdmin, adminKey} = useContext(AdminContext)
 
 	/* =========================================== */
 
@@ -155,7 +156,7 @@ function Search({onChangeHandler}:{onChangeHandler: Dispatch<SetStateAction<stri
             map: selectedMap
         }
 
-        await submitNewPost({ post: data })
+        await submitNewPost({ post: data, adminKey })
 
         setIsInputDisabled(false)
         toggleInputMode(false)
@@ -334,7 +335,7 @@ function Search({onChangeHandler}:{onChangeHandler: Dispatch<SetStateAction<stri
 
     async function postImage(image: Blob): Promise<Id<"_storage">> {
 
-        const postUrl = await generateUploadUrl()
+        const postUrl = await generateUploadUrl({ adminKey })
         // Step 2: POST the file to the URL
         const result = await fetch(postUrl, {
             method: "POST",
@@ -479,7 +480,7 @@ function Search({onChangeHandler}:{onChangeHandler: Dispatch<SetStateAction<stri
         </div>
     }
 
-	if (isInputModeNewPost && !isMobile) { return ( 
+	if (isAdmin && isInputModeNewPost && !isMobile) { return ( 
         <div className="searchbar new-post" onPaste={(e) => void getFilesFromClipboard(e)}>
 
             <div className="content-input">
@@ -596,9 +597,11 @@ function Search({onChangeHandler}:{onChangeHandler: Dispatch<SetStateAction<stri
                 onClick={() => setSearchValue("")}/>
             )}
             
-            <button className="button green new-post-button" onClick={() => toggleInputMode(true)} >
-                <FontAwesomeIcon icon={faCrosshairs} /> New Lineup
-            </button>
+            {isAdmin && (
+                <button className="button green new-post-button" onClick={() => toggleInputMode(true)} >
+                    <FontAwesomeIcon icon={faCrosshairs} /> New Lineup
+                </button>
+            )}
         </div>
     )}
 }

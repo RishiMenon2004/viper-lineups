@@ -15,6 +15,11 @@ export const MobileContext = createContext<{
 	windowWidth: number
 }>({isMobile: false, windowWidth: 0})
 
+export const AdminContext = createContext<{
+	isAdmin: boolean,
+	adminKey: string
+}>({isAdmin: false, adminKey: ""})
+
 export const PostContext = createContext<Doc<"posts">>(null!)
 
 export const PostsContext = createContext<{
@@ -57,6 +62,22 @@ function App() {
         return () => window.removeEventListener('resize', handleResize)
     })
 	/* =========================================== */
+
+	const [adminKey] = useState<string>(() => {
+		const params = new URLSearchParams(window.location.search)
+		const paramKey = params.get("admin")
+		if (paramKey !== null) {
+			if (paramKey === "off" || paramKey === "") {
+				localStorage.removeItem("viper_admin_key")
+			} else {
+				localStorage.setItem("viper_admin_key", paramKey)
+			}
+			window.history.replaceState({}, "", window.location.pathname)
+			return paramKey === "off" ? "" : paramKey
+		}
+		return localStorage.getItem("viper_admin_key") ?? ""
+	})
+	const isAdmin = useQuery(api.post.isAdmin, { adminKey }) ?? false
 
 	const [currentOpenPost, setCurrentOpenPost] = useState<Doc<"posts">>(null!)
 	
@@ -142,6 +163,7 @@ function App() {
 	const toggleCurrentPost = () => togglePost(currentOpenPost)
 
 	return (<div className={"App" + ((currentOpenPost) ? " viewing-post" : "")}>		
+		<AdminContext.Provider value={{ isAdmin, adminKey }}>
 		<MobileContext.Provider value={mobileContext}>
 			<main className='main-area' tabIndex={-1}>
 				<Search onChangeHandler={setSearchQuery}/>
@@ -166,6 +188,7 @@ function App() {
 				</PostContext.Provider>
 			)}
 		</MobileContext.Provider>
+		</AdminContext.Provider>
 	</div>)
 }
 

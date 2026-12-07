@@ -1,4 +1,4 @@
-import { ChangeEvent, Dispatch, SetStateAction } from "react";
+import { Dispatch, SetStateAction } from "react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleHalfStroke, faLocationCrosshairs, faScrewdriverWrench } from "@fortawesome/free-solid-svg-icons";
@@ -14,14 +14,10 @@ export default function SortingBar({floating, handleTagClick, handleSelectChange
 		<div className={'sorting-bar' + (floating ? " floating" : "")}>
 			<div className='section'>
 				<div className="section-name">
-					<FontAwesomeIcon icon={faLocationCrosshairs}/>
-					Map
+					<FontAwesomeIcon icon={faLocationCrosshairs}/> Map
 				</div>
 				<div className="section-content">
-					<select
-					className="map-selector"
-					onChange={(e:ChangeEvent<HTMLSelectElement>) => handleSelectChange(e.target.value)}
-					>
+					<select className="map-selector" onChange={e => handleSelectChange(e.target.value)}>
 						<option>All</option>
 						<option>Ascent</option>
 						<option>Fracture</option>
@@ -38,8 +34,7 @@ export default function SortingBar({floating, handleTagClick, handleSelectChange
 			
 			<div className='section'>
 				<div className="section-name">
-					<FontAwesomeIcon icon={faCircleHalfStroke}/>
-					Side
+					<FontAwesomeIcon icon={faCircleHalfStroke}/> Side
 				</div>
 				<div className="section-content">
 					{sideTags?.map((tag:TagObject, index:number) => {
@@ -50,8 +45,7 @@ export default function SortingBar({floating, handleTagClick, handleSelectChange
 
 			<div className='section'>
 				<div className="section-name">
-					<FontAwesomeIcon icon={faScrewdriverWrench}/>
-					Ability
+					<FontAwesomeIcon icon={faScrewdriverWrench}/> Ability
 				</div>
 				<div className="section-content" tabIndex={-1}>
 					{abilityTags?.map((tag:TagObject, index:number) => {

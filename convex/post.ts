@@ -1,14 +1,35 @@
-import { query } from "./_generated/server"
-import { mutation } from "./_generated/server"
+import { v } from "convex/values"
+import { query, mutation } from "./_generated/server"
 import { Doc, Id } from "./_generated/dataModel"
 import { TagObject } from "../src/components/Tags/tagObject"
 import { postSchema } from "./schema"
 
+declare const process: { env: Record<string, string | undefined> }
+
+function assertAdmin(adminKey: string) {
+	const expected = process.env.ADMIN_KEY
+	if (!expected || adminKey !== expected) {
+		throw new Error("Unauthorized")
+	}
+}
+
+export const isAdmin = query({
+	args: {
+		adminKey: v.optional(v.string()),
+	},
+	handler: async (_ctx, { adminKey }) => {
+		const expected = process.env.ADMIN_KEY
+		return Boolean(expected && adminKey && adminKey === expected)
+	},
+})
+
 export const createNewPost = mutation({
 	args: {
-		post: postSchema
+		post: postSchema,
+		adminKey: v.string(),
 	},
-	handler: async({ db }, { post }) => {
+	handler: async({ db }, { post, adminKey }) => {
+		assertAdmin(adminKey)
 		await db.insert("posts", post)
 	}
 })
@@ -83,7 +104,8 @@ export const getFilteredPosts = query(async ({db, storage}, {tags: { abilities, 
 	return posts
 })
 
-export const deletePost = mutation(async({db, storage}, {document}: {document: Doc<"posts">}) => {
+export const deletePost = mutation(async({db, storage}, {document, adminKey}: {document: Doc<"posts">, adminKey: string}) => {
+	assertAdmin(adminKey)
 
 	if (document){
 		const postImages = document.images.map(image => {return image.storageId})
